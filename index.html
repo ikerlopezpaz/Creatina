@@ -161,19 +161,13 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .d.blank { visibility: hidden; }
 .cal-foot { color: var(--muted); font-size: 0.8rem; margin: 12px 2px 0; }
 
-/* Copia de seguridad */
-.backup { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
-.backup h3, .sheet h3 { margin: 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
-.backup p { margin: 0; color: var(--muted); font-size: 0.84rem; }
-.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.sheet h3 { margin: 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
 .btn {
   flex: 1 1 140px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg);
   font: inherit; font-size: 0.9rem; font-weight: 700; padding: 11px 12px; cursor: pointer; text-align: center;
 }
 .btn:active { background: var(--soft); }
 .btn.primary { flex: none; padding: 14px; background: var(--hot-b); border-color: var(--hot-b); color: #ffffff; }
-.msg { color: var(--hot-b); font-size: 0.84rem; font-weight: 600; }
-.msg:empty { display: none; }
 
 /* Ajustes (hoja inferior) */
 dialog.sheet {
@@ -263,16 +257,6 @@ dialog.sheet::backdrop { background: rgba(10, 4, 5, .45); }
     <p class="cal-foot">Toca un día pasado para marcarlo o desmarcarlo.</p>
   </section>
 
-  <section class="card backup">
-    <h3>Copia de seguridad</h3>
-    <p>Tus días se guardan solo en este móvil. Guarda una copia de vez en cuando por si cambias de teléfono.</p>
-    <div class="row">
-      <button class="btn" id="exportBtn" type="button">Guardar copia</button>
-      <button class="btn" id="importBtn" type="button">Restaurar copia</button>
-    </div>
-    <input type="file" id="importFile" accept="application/json,.json,text/plain" hidden>
-    <span class="msg" id="backupMsg"></span>
-  </section>
 </main>
 
 <dialog class="sheet" id="settings" aria-labelledby="settingsTitle">
@@ -452,54 +436,6 @@ dialog.sheet::backdrop { background: rgba(10, 4, 5, .45); }
     const dose = parseFloat(String($("doseInput").value).replace(",", "."));
     if (dose >= 1 && dose <= 30) settings.dose = Math.round(dose * 2) / 2;
     save(); render(); closeSettings();
-  });
-
-  // Copia de seguridad
-  $("exportBtn").addEventListener("click", async () => {
-    const json = JSON.stringify({ app: "creatina", version: 2, days, settings }, null, 1);
-    const name = "creatina-" + key(new Date()) + ".json";
-    try {
-      const file = new File([json], name, { type: "application/json" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: "Copia de Creatina" });
-        $("backupMsg").textContent = "Copia lista. Guárdala en Archivos o en iCloud.";
-        return;
-      }
-    } catch (e) {
-      if (e && e.name === "AbortError") return;
-    }
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
-    a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    $("backupMsg").textContent = "Copia descargada.";
-  });
-
-  $("importBtn").addEventListener("click", () => $("importFile").click());
-  $("importFile").addEventListener("change", async e => {
-    const f = e.target.files && e.target.files[0];
-    e.target.value = "";
-    if (!f) return;
-    try {
-      const data = JSON.parse(await f.text());
-      const incoming = data && data.days && typeof data.days === "object" ? data.days : null;
-      if (!incoming) throw new Error("formato");
-      let added = 0;
-      Object.keys(incoming).forEach(k => {
-        if (/^\d{4}-\d{2}-\d{2}$/.test(k) && !days[k]) {
-          const v = incoming[k] || {};
-          days[k] = { at: v.at || null };
-          if (typeof v.g === "number") days[k].g = v.g;
-          added++;
-        }
-      });
-      const dose = data.settings && Number(data.settings.dose);
-      if (dose >= 1 && dose <= 30) settings.dose = Math.round(dose * 2) / 2;
-      save(); render();
-      $("backupMsg").textContent = added ? "Restaurados " + added + " días." : "La copia no tenía días nuevos.";
-    } catch (err) {
-      $("backupMsg").textContent = "Ese archivo no es una copia de Creatina. Elige el .json que guardaste.";
-    }
   });
 
   load();
