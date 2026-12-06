@@ -45,7 +45,6 @@ body {
   margin: 0; min-height: 100vh;
   background: var(--bg); color: var(--ink);
   font-family: var(--font); font-size: 16px; line-height: 1.4;
-  font-feature-settings: "tnum" 1;
   padding-left: max(18px, env(safe-area-inset-left, 0px));
   padding-right: max(18px, env(safe-area-inset-right, 0px));
   padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
@@ -103,7 +102,7 @@ header { display: flex; justify-content: space-between; align-items: center; hei
 }
 .cell:active { background: var(--press); }
 .cell .w { font-size: 0.72rem; font-weight: 600; color: var(--faint); }
-.cell .n { font-size: 1.02rem; font-weight: 700; line-height: 1.2; }
+.cell .n { font-size: 1.02rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .cell.past .n { color: var(--muted); font-weight: 500; }
 .cell.today .n { color: var(--accent); font-weight: 800; }
 .cell.sel { background: var(--ink); }
@@ -129,8 +128,8 @@ header { display: flex; justify-content: space-between; align-items: center; hei
 .item { display: flex; align-items: stretch; min-height: 60px; }
 .item + .item { border-top: 1px solid var(--line); }
 .when {
-  flex: none; width: 62px; padding: 17px 0 0 16px; font-size: 0.86rem; font-weight: 600; color: var(--muted);
-  font-variant-numeric: tabular-nums; white-space: nowrap;
+  flex: none; width: 78px; padding: 17px 0 0 16px; font-size: 0.86rem; font-weight: 600; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .when.late { color: #d93036; }
 .body {
@@ -464,6 +463,11 @@ textarea.inp { min-height: 76px; resize: vertical; }
     }
     delete settings.types;
     tasks.forEach(t => { if (!t.k) t.k = "tarea"; if (!t.r) t.r = ""; });
+    if (!settings.cleanPlanGym) {
+      tasks = tasks.filter(t => !(String(t.id).startsWith("plan5k-") && t.k === "gym"));
+      settings.cleanPlanGym = true;
+      save();
+    }
   }
   function save() {
     try { localStorage.setItem(LS_KEY, JSON.stringify(tasks)); } catch (e) {}
