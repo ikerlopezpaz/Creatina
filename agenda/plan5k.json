@@ -1,0 +1,34 @@
+{
+ "app": "agenda",
+ "plan": "5K por debajo de 23:00 (test 23 de enero de 2027)",
+ "version": "2026-12-07a",
+ "tasks": [
+  {"id": "plan5k-2026-12-08", "d": "2026-12-08", "k": "running", "t": "Pista 6×400 (descarga)", "n": "Calentamiento 12-15 min suave. 6×400 en 1:40-1:43, recuperación 2:00. Enfriamiento 8-10 min."},
+  {"id": "plan5k-2026-12-10", "d": "2026-12-10", "k": "running", "t": "5 km suaves", "n": "Zona 2 (142-154 ppm). Primer km a 6:30."},
+  {"id": "plan5k-2026-12-12", "d": "2026-12-12", "k": "running", "t": "8 km suaves (descarga)", "n": "Zona 2 (142-154 ppm). Primer km a 6:30."},
+
+  {"id": "plan5k-2026-12-15", "d": "2026-12-15", "k": "running", "t": "Pista 5×1000", "n": "Calentamiento 12-15 min. 5×1000 en 4:15-4:20, la primera la más controlada. Recuperación 2:30. Enfriamiento 8-10 min."},
+  {"id": "plan5k-2026-12-17", "d": "2026-12-17", "k": "running", "t": "6 km suaves", "n": "Zona 2 (142-154 ppm). Primer km a 6:30."},
+  {"id": "plan5k-2026-12-19", "d": "2026-12-19", "k": "running", "t": "12 km con final", "n": "Km 1-10 en zona 2. Km 11-12 a 5:20-5:30."},
+
+  {"id": "plan5k-2026-12-22", "d": "2026-12-22", "k": "running", "t": "Tempo 2×2 km", "n": "Calentamiento 12-15 min. 2×2 km a 4:45-4:50, recuperación 2:00 trotando. Enfriamiento 10 min."},
+  {"id": "plan5k-2026-12-24", "d": "2026-12-24", "k": "running", "t": "6 km suaves", "n": "Zona 2 (142-154 ppm). Navidad: si no se puede, mínimo martes + sábado."},
+  {"id": "plan5k-2026-12-26", "d": "2026-12-26", "k": "running", "t": "12 km suaves", "n": "Zona 2 (142-154 ppm). Primer km a 6:30."},
+
+  {"id": "plan5k-2026-12-29", "d": "2026-12-29", "k": "running", "t": "Pista 3×1600", "n": "Calentamiento 12-15 min. 3×1600 en 4:20-4:25/km, recuperación 3:00. Enfriamiento 10 min."},
+  {"id": "plan5k-2026-12-31", "d": "2026-12-31", "k": "running", "t": "6 km suaves", "n": "Zona 2 (142-154 ppm)."},
+  {"id": "plan5k-2027-01-02", "d": "2027-01-02", "k": "running", "t": "12 km suaves", "n": "Zona 2 (142-154 ppm). Primer km a 6:30."},
+
+  {"id": "plan5k-2027-01-05", "d": "2027-01-05", "k": "running", "t": "Pista 6×400 (descarga)", "n": "Calentamiento 12-15 min. 6×400 en 1:36-1:38, recuperación 2:00. Enfriamiento 8-10 min."},
+  {"id": "plan5k-2027-01-07", "d": "2027-01-07", "k": "running", "t": "5 km suaves", "n": "Zona 2 (142-154 ppm)."},
+  {"id": "plan5k-2027-01-09", "d": "2027-01-09", "k": "running", "t": "8 km suaves (descarga)", "n": "Zona 2 (142-154 ppm)."},
+
+  {"id": "plan5k-2027-01-12", "d": "2027-01-12", "k": "running", "t": "Pista 3×1000 + 4×200", "n": "3×1000 a ritmo de 5K objetivo, recuperación 2:30. Después 4×200 rápidos con 1:30 de recuperación."},
+  {"id": "plan5k-2027-01-14", "d": "2027-01-14", "k": "running", "t": "5 km suaves", "n": "Zona 2 (142-154 ppm)."},
+  {"id": "plan5k-2027-01-16", "d": "2027-01-16", "k": "running", "t": "10 km suaves", "n": "Zona 2 (142-154 ppm)."},
+
+  {"id": "plan5k-2027-01-19", "d": "2027-01-19", "k": "running", "t": "Pista 4×400 a ritmo 5K", "n": "4×400 a ritmo de 5K objetivo, recuperación 2:00. Semana del test: pierna como muy tarde el lunes, ligera."},
+  {"id": "plan5k-2027-01-21", "d": "2027-01-21", "k": "running", "t": "4 km suaves + aceleraciones", "n": "4 km en zona 2 y 4 aceleraciones de 80 m."},
+  {"id": "plan5k-2027-01-23", "d": "2027-01-23", "k": "running", "t": "🏁 TEST 5K", "n": "Objetivo: bajar de 23:00 (ritmo exacto a decidir con los 1600). Primer km controlado, último a tope."}
+ ]
+}

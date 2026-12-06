@@ -971,8 +971,47 @@ textarea.inp { min-height: 76px; resize: vertical; }
   window.addEventListener("pageshow", refresh);
   scheduleMidnight();
 
+  // Plan de entrenamiento: las anotaciones "plan5k-…" se actualizan desde plan5k.json.
+  // Solo toca las sesiones del plan que aún no han pasado y no están hechas; el resto de anotaciones no se tocan.
+  const PLAN_PREFIX = "plan5k-";
+  const isPlan = t => String(t.id).startsWith(PLAN_PREFIX);
+  async function syncPlan() {
+    let data;
+    try {
+      const res = await fetch("plan5k.json", { cache: "no-cache" });
+      if (!res.ok) return;
+      data = await res.json();
+    } catch (e) { return; }
+    if (!data || !Array.isArray(data.tasks) || typeof data.version !== "string") return;
+    if (settings.planVersion === data.version) return;
+    const today = todayKey();
+    const incoming = new Map();
+    data.tasks.forEach(p => {
+      if (p && typeof p.id === "string" && p.id.startsWith(PLAN_PREFIX) && typeof p.t === "string" && p.t.trim()
+          && /^\d{4}-\d{2}-\d{2}$/.test(p.d)) incoming.set(p.id, p);
+    });
+    const locked = t => t.done || (t.d && t.d < today);
+    // Fuera las sesiones futuras del plan que ya no están en el archivo
+    tasks = tasks.filter(t => !isPlan(t) || incoming.has(t.id) || locked(t));
+    incoming.forEach((p, id) => {
+      const fields = {
+        t: p.t.slice(0, 200), d: p.d,
+        h: /^\d{2}:\d{2}$/.test(p.h) ? p.h : "",
+        n: typeof p.n === "string" ? p.n.slice(0, 1000) : "",
+        k: typeof p.k === "string" ? p.k : "running", r: ""
+      };
+      const cur = tasks.find(t => t.id === id);
+      if (cur) { if (!locked(cur)) Object.assign(cur, fields); }
+      else if (p.d >= today) tasks.push(Object.assign({ id, dn: {}, done: false, da: null, c: Date.now() }, fields));
+    });
+    settings.planVersion = data.version;
+    save(); render();
+  }
+
   load();
   render();
+  syncPlan();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) syncPlan(); });
 
   if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(() => {}); }
   if ("serviceWorker" in navigator) {
