@@ -239,7 +239,11 @@ textarea.inp { min-height: 76px; resize: vertical; }
 .type-list li { display: flex; align-items: center; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--line); font-weight: 600; }
 .type-list li:last-child { border-bottom: 0; }
 .type-list .dot { width: 12px; height: 12px; border-radius: 4px; background: var(--c); flex: none; }
-.type-list .name { flex: 1; }
+.type-list .name {
+  flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 600;
+  padding: 11px 0; border-radius: 0; -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none;
+}
+.type-list .name:focus { outline: 0; box-shadow: inset 0 -2px 0 var(--accent); }
 .type-list .tag { color: var(--muted); font-size: 0.82rem; font-weight: 500; }
 .type-list button { border: 0; background: none; color: #d93036; font-weight: 600; font-size: 0.88rem; cursor: pointer; padding: 8px 0 8px 8px; }
 .swatches { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -388,7 +392,10 @@ textarea.inp { min-height: 76px; resize: vertical; }
 
     <div class="set-sec">
       <h3>Tipos de anotación</h3>
+      <p>Toca un nombre para cambiarlo. Si borras un tipo, sus anotaciones no se pierden.</p>
       <ul class="type-list" id="typeList"></ul>
+      <span class="msg" id="typeMsg"></span>
+      <button class="text-btn hidden" id="restoreTypes" type="button" style="align-self:flex-start">Recuperar los tipos de serie</button>
       <p>Crea un tipo nuevo para lo que apuntes a menudo.</p>
       <input class="inp" id="newTypeName" type="text" maxlength="24" placeholder="Nombre, por ejemplo Moto" aria-label="Nombre del tipo nuevo">
       <div class="swatches" id="swatches" role="group" aria-label="Color"></div>
@@ -432,7 +439,8 @@ textarea.inp { min-height: 76px; resize: vertical; }
   const SWATCHES = ["#e5484d", "#f76b15", "#c99a00", "#30a46c", "#12a594", "#0090ff", "#4f46e5", "#8e4ec6", "#d6409f", "#687080"];
 
   let tasks = [];
-  let settings = { month: false, types: [] };
+  let settings = { month: false };
+  const baseCopy = b => { const o = { id: b.id, name: b.name, color: b.color }; if (b.event) o.event = true; if (b.repeat) o.repeat = b.repeat; return o; };
   const $ = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, "0");
   const key = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
@@ -451,7 +459,10 @@ textarea.inp { min-height: 76px; resize: vertical; }
   function load() {
     try { const r = localStorage.getItem(LS_KEY); if (r) tasks = (JSON.parse(r) || []).filter(t => t && t.id && t.t); } catch (e) {}
     try { const s = localStorage.getItem(LS_SET); if (s) settings = Object.assign(settings, JSON.parse(s) || {}); } catch (e) {}
-    if (!Array.isArray(settings.types)) settings.types = [];
+    if (!Array.isArray(settings.list)) {
+      settings.list = BASE_TYPES.map(baseCopy).concat(Array.isArray(settings.types) ? settings.types : []);
+    }
+    delete settings.types;
     tasks.forEach(t => { if (!t.k) t.k = "tarea"; if (!t.r) t.r = ""; });
   }
   function save() {
@@ -460,8 +471,10 @@ textarea.inp { min-height: 76px; resize: vertical; }
   }
 
   // Tipos y repeticiones
-  const allTypes = () => BASE_TYPES.concat(settings.types);
-  const typeOf = t => allTypes().find(x => x.id === t.k) || BASE_TYPES[0];
+  const NONE = { id: "_none", name: "Sin tipo", color: "#8b93a1" };
+  const allTypes = () => settings.list;
+  const typeOf = t => allTypes().find(x => x.id === t.k) || NONE;
+  const placeholderOf = ty => (BASE_TYPES.find(b => b.id === ty.id) || {}).ph || "Escribe aquí";
   const isEvent = t => !!typeOf(t).event;
   function occurs(t, k) {
     if (!t.d) return false;
@@ -748,9 +761,9 @@ textarea.inp { min-height: 76px; resize: vertical; }
     });
   }
   function syncForm() {
-    const ty = allTypes().find(x => x.id === fType) || BASE_TYPES[0];
+    const ty = allTypes().find(x => x.id === fType) || NONE;
     $("typeChips").querySelectorAll(".chip").forEach((c, i) => c.setAttribute("aria-pressed", allTypes()[i].id === fType ? "true" : "false"));
-    $("fTitle").placeholder = ty.ph || "Escribe aquí";
+    $("fTitle").placeholder = placeholderOf(ty);
     const v = $("fDate").value, t = todayKey(), m = key(addDays(fromKey(t), 1));
     document.querySelectorAll("[data-when]").forEach(c => {
       const w = c.dataset.when;
@@ -763,7 +776,7 @@ textarea.inp { min-height: 76px; resize: vertical; }
   function openSheet(id) {
     editing = id || null;
     const t = id ? tasks.find(x => x.id === id) : null;
-    fType = t ? t.k : "tarea";
+    fType = t ? t.k : (allTypes()[0] || NONE).id;
     fRep = t ? (t.r || "") : "";
     repTouched = !!t;
     $("sheetTitle").textContent = t ? "Editar anotación" : "Nueva anotación";
@@ -828,20 +841,30 @@ textarea.inp { min-height: 76px; resize: vertical; }
       const li = document.createElement("li");
       li.style.setProperty("--c", ty.color);
       const dot = document.createElement("span"); dot.className = "dot"; li.appendChild(dot);
-      const nm = document.createElement("span"); nm.className = "name"; nm.textContent = ty.name; li.appendChild(nm);
-      if (ty.event) { const tg = document.createElement("span"); tg.className = "tag"; tg.textContent = "Se repite cada año"; li.appendChild(tg); }
-      if (!BASE_TYPES.includes(ty)) {
-        const del = document.createElement("button"); del.type = "button"; del.textContent = "Borrar";
-        del.setAttribute("aria-label", "Borrar el tipo " + ty.name);
-        del.addEventListener("click", () => {
-          settings.types = settings.types.filter(x => x.id !== ty.id);
-          tasks.forEach(t => { if (t.k === ty.id) t.k = "tarea"; });
-          save(); renderSettings(); render();
-        });
-        li.appendChild(del);
-      }
+      const nm = document.createElement("input"); nm.className = "name"; nm.type = "text"; nm.maxLength = 24; nm.value = ty.name;
+      nm.setAttribute("aria-label", "Nombre del tipo " + ty.name);
+      nm.setAttribute("enterkeyhint", "done");
+      nm.addEventListener("change", () => {
+        const v = nm.value.trim();
+        if (v) { ty.name = v.slice(0, 24); save(); render(); $("typeMsg").textContent = "Nombre cambiado a " + ty.name + "."; }
+        else nm.value = ty.name;
+      });
+      nm.addEventListener("keydown", e => { if (e.key === "Enter") nm.blur(); });
+      li.appendChild(nm);
+      if (ty.event) { const tg = document.createElement("span"); tg.className = "tag"; tg.textContent = "Cada año"; li.appendChild(tg); }
+      const del = document.createElement("button"); del.type = "button"; del.textContent = "Borrar";
+      del.setAttribute("aria-label", "Borrar el tipo " + ty.name);
+      del.addEventListener("click", () => {
+        const n = tasks.filter(t => t.k === ty.id).length;
+        settings.list = settings.list.filter(x => x.id !== ty.id);
+        save(); renderSettings(); render();
+        $("typeMsg").textContent = "Tipo " + ty.name + " borrado." + (n ? (n === 1 ? " Su anotación sigue ahí, como Sin tipo." : " Sus " + n + " anotaciones siguen ahí, como Sin tipo.") : "");
+      });
+      li.appendChild(del);
       ul.appendChild(li);
     });
+    const missing = BASE_TYPES.filter(b => !settings.list.some(x => x.id === b.id));
+    $("restoreTypes").classList.toggle("hidden", !missing.length);
     const sw = $("swatches"); sw.textContent = "";
     SWATCHES.forEach(c => {
       const b = document.createElement("button"); b.type = "button"; b.className = "swatch";
@@ -852,20 +875,25 @@ textarea.inp { min-height: 76px; resize: vertical; }
       sw.appendChild(b);
     });
   }
-  $("openSettings").addEventListener("click", () => { $("backupMsg").textContent = ""; renderSettings(); open(sdlg); });
+  $("restoreTypes").addEventListener("click", () => {
+    BASE_TYPES.forEach(b => { if (!settings.list.some(x => x.id === b.id)) settings.list.push(baseCopy(b)); });
+    save(); renderSettings(); render();
+    $("typeMsg").textContent = "Tipos de serie recuperados.";
+  });
+  $("openSettings").addEventListener("click", () => { $("backupMsg").textContent = ""; $("typeMsg").textContent = ""; renderSettings(); open(sdlg); });
   $("closeSettings").addEventListener("click", () => close(sdlg));
   sdlg.addEventListener("click", e => { if (e.target === sdlg) close(sdlg); });
   $("addType").addEventListener("click", () => {
     const name = $("newTypeName").value.trim();
     if (!name) { $("newTypeName").focus(); return; }
     if (allTypes().some(x => x.name.toLowerCase() === name.toLowerCase())) { $("newTypeName").select(); return; }
-    settings.types.push({ id: "c_" + uid(), name: name.slice(0, 24), color: newColor });
+    settings.list.push({ id: "c_" + uid(), name: name.slice(0, 24), color: newColor });
     $("newTypeName").value = "";
     save(); renderSettings(); render();
   });
 
   $("exportBtn").addEventListener("click", async () => {
-    const json = JSON.stringify({ app: "agenda", version: 2, tasks, types: settings.types }, null, 1);
+    const json = JSON.stringify({ app: "agenda", version: 2, tasks, types: settings.list }, null, 1);
     const name = "agenda-" + todayKey() + ".json";
     try {
       const file = new File([json], name, { type: "application/json" });
@@ -892,8 +920,12 @@ textarea.inp { min-height: 76px; resize: vertical; }
       const data = JSON.parse(await f.text());
       if (!data || !Array.isArray(data.tasks)) throw new Error("formato");
       (Array.isArray(data.types) ? data.types : []).forEach(ty => {
-        if (ty && typeof ty.id === "string" && ty.id.startsWith("c_") && typeof ty.name === "string" && /^#[0-9a-f]{6}$/i.test(ty.color)
-            && !settings.types.some(x => x.id === ty.id)) settings.types.push({ id: ty.id, name: ty.name.slice(0, 24), color: ty.color });
+        if (ty && typeof ty.id === "string" && typeof ty.name === "string" && /^#[0-9a-f]{6}$/i.test(ty.color)
+            && !settings.list.some(x => x.id === ty.id)) {
+          const o = { id: ty.id.slice(0, 40), name: ty.name.slice(0, 24), color: ty.color };
+          if (ty.event) o.event = true; if (ty.repeat === "y" || ty.repeat === "w") o.repeat = ty.repeat;
+          settings.list.push(o);
+        }
       });
       const have = new Set(tasks.map(t => t.id));
       let added = 0;
@@ -940,6 +972,9 @@ textarea.inp { min-height: 76px; resize: vertical; }
 
   if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(() => {}); }
   if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.onmessage = e => {
+      if (e.data === "updated" && !document.querySelector("dialog[open]")) location.reload();
+    };
     window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
   }
 })();

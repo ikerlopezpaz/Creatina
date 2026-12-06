@@ -1,5 +1,5 @@
 // Guarda la app en el iPhone para que abra sin conexión.
-const CACHE = "agenda-v6";
+const CACHE = "agenda-v7";
 // Si la red tarda más que esto (poca cobertura), se abre la copia guardada al momento.
 const NET_TIMEOUT_MS = 1500;
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
@@ -38,26 +38,40 @@ self.addEventListener("fetch", event => {
   // Archivos de la app: red si responde rápido (para recibir cambios);
   // si no hay conexión o va lenta, la copia guardada sin esperar.
   if (url.origin === self.location.origin) {
-    const net = fetch(req).then(res => {
+    const isPage = req.mode === "navigate";
+    let servedCopy = false;
+    // "no-cache" pregunta siempre al servidor si hay versión nueva en vez de fiarse de la caché del navegador
+    const net = fetch(url.href, { cache: "no-cache", credentials: "same-origin" }).then(async res => {
       if (res.ok) {
-        const copy = res.clone();
-        return caches.open(CACHE).then(c => c.put(req, copy)).then(() => res, () => res);
+        const c = await caches.open(CACHE);
+        let changed = false;
+        if (isPage) {
+          const old = await c.match(req, { ignoreSearch: true });
+          if (old) {
+            const [a, b] = await Promise.all([old.text(), res.clone().text()]);
+            changed = a !== b;
+          }
+        }
+        await c.put(req, res.clone()).catch(() => {});
+        // Si se mostró la copia vieja y ha llegado una nueva, la app se recarga sola
+        if (changed && servedCopy) {
+          const list = await self.clients.matchAll({ type: "window" });
+          list.forEach(cl => cl.postMessage("updated"));
+        }
       }
       return res;
     });
-    // La descarga sigue en segundo plano aunque ya se haya mostrado la copia,
-    // así la próxima vez que abras la app ya tendrá la versión nueva.
     event.waitUntil(net.catch(() => {}));
 
     const cached = () => caches.match(req, { ignoreSearch: true })
-      .then(hit => hit || (req.mode === "navigate" ? caches.match("index.html") : null));
+      .then(hit => hit || (isPage ? caches.match("index.html") : null));
 
     event.respondWith(new Promise(resolve => {
       let done = false;
-      const finish = r => { if (!done && r) { done = true; resolve(r); } };
-      const timer = setTimeout(() => cached().then(finish), NET_TIMEOUT_MS);
-      net.then(res => { clearTimeout(timer); finish(res); })
-        .catch(() => { clearTimeout(timer); cached().then(hit => finish(hit || Response.error())); });
+      const finish = (r, copy) => { if (!done && r) { done = true; servedCopy = !!copy; resolve(r); } };
+      const timer = setTimeout(() => cached().then(r => finish(r, true)), NET_TIMEOUT_MS);
+      net.then(res => { clearTimeout(timer); finish(res, false); })
+        .catch(() => { clearTimeout(timer); cached().then(hit => finish(hit || Response.error(), true)); });
     }));
   }
 });
