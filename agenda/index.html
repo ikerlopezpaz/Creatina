@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agenda</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f2f1fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0b17" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Agenda: tarjeta degradada violeta con el día elegido y semana/mes, lista de tareas debajo */
+:root {
+  --bg: #f2f1fb;
+  --surface: #ffffff;
+  --fg: #17152e;
+  --muted: #6f6b8e;
+  --line: #e3e1f3;
+  --hot-a: #8b7bff;
+  --hot-b: #5b4cf0;
+  --hot-c: #3a2db8;
+  --soft: #e8e5ff;
+  --warn: #d9534f;
+  --font-display: "Unbounded", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --shadow: 0 1px 2px rgba(23, 21, 46, .05), 0 10px 28px rgba(23, 21, 46, .07);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c0b17; --surface: #17152a; --fg: #eeedfb; --muted: #9e9ac0; --line: #2a2745;
+    --hot-a: #9586ff; --hot-b: #6a5cf5; --hot-c: #3d30c0; --soft: #262150; --warn: #ff7b74;
+    --shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 28px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh;
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.4;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 104px);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; z-index: 10; pointer-events: none;
+  height: env(safe-area-inset-top, 0px); background: var(--bg);
+}
+main { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+button { font: inherit; color: inherit; }
+
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 2px 0 6px 4px; }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; margin: 0; }
+.date { color: var(--muted); font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon-btn {
+  width: 38px; height: 38px; flex: none; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--fg); display: grid; place-items: center; cursor: pointer; padding: 0;
+}
+.icon-btn svg { width: 20px; height: 20px; }
+
+.card { background: var(--surface); border-radius: 24px; box-shadow: var(--shadow); }
+
+/* Tarjeta principal */
+.hero {
+  position: relative; overflow: hidden;
+  background: linear-gradient(150deg, var(--hot-a) 0%, var(--hot-b) 55%, var(--hot-c) 100%);
+  color: #ffffff; padding: 20px 16px 16px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.hero::after {
+  content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%;
+  right: -90px; top: -120px; background: rgba(255,255,255,.12); pointer-events: none;
+}
+.hero > * { position: relative; z-index: 1; }
+.hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; }
+.day-name { font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; letter-spacing: -0.03em; margin: 0; line-height: 1.1; }
+.day-sub { margin: 4px 0 0; color: rgba(255,255,255,.88); font-weight: 600; font-size: 0.92rem; }
+.day-status { margin: 2px 0 0; color: rgba(255,255,255,.88); font-weight: 500; font-size: 0.88rem; }
+.ring { position: relative; width: 76px; height: 76px; flex: none; }
+.ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .track { fill: none; stroke: rgba(255,255,255,.28); stroke-width: 7; }
+.ring .prog { fill: none; stroke: #ffffff; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 201.06; stroke-dashoffset: 201.06; transition: stroke-dashoffset .6s cubic-bezier(.65,0,.35,1); }
+.ring-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-num { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.ring-lbl { font-size: 0.7rem; font-weight: 700; opacity: .9; margin-top: 3px; }
+.ring-in svg.ok { position: static; transform: none; width: 30px; height: 30px; }
+.ring-in svg.ok path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+
+.cal-nav { display: flex; align-items: center; gap: 6px; }
+.cal-nav h3 { flex: 1; min-width: 0; margin: 0 0 0 4px; font-size: 0.95rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pill {
+  border: 0; border-radius: 999px; padding: 7px 12px; cursor: pointer;
+  background: rgba(255,255,255,.2); color: #fff; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+}
+.pill:active { background: rgba(255,255,255,.3); }
+.arrow {
+  width: 34px; height: 34px; border-radius: 10px; border: 0; cursor: pointer;
+  background: rgba(255,255,255,.2); color: #fff; font-size: 1.15rem; display: grid; place-items: center; padding: 0;
+}
+.wk, .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.wk span { text-align: center; font-size: 0.7rem; font-weight: 700; color: rgba(255,255,255,.75); letter-spacing: .06em; }
+.cell {
+  border: 0; background: transparent; color: #fff; cursor: pointer; padding: 6px 0 5px;
+  border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-variant-numeric: tabular-nums; transition: background .15s ease, color .15s ease;
+}
+.cell .n { font-weight: 700; font-size: 0.95rem; line-height: 1.3; }
+.cell .w { font-size: 0.68rem; font-weight: 700; opacity: .8; text-transform: uppercase; letter-spacing: .04em; }
+.cell .dot { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
+.cell.has .dot { background: #fff; }
+.cell.alldone .dot { background: rgba(255,255,255,.45); }
+.cell.today { box-shadow: inset 0 0 0 2px rgba(255,255,255,.8); }
+.cell.sel { background: #fff; color: var(--hot-b); box-shadow: none; }
+.cell.sel.has .dot { background: var(--hot-b); }
+.cell.sel.alldone .dot { background: var(--soft); }
+.cell.past:not(.sel) .n { opacity: .7; }
+.cell.blank { visibility: hidden; }
+.grid.month .cell { padding: 5px 0 4px; }
+
+/* Listas */
+.list-card { padding: 16px 14px 10px; }
+.list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 6px 6px; }
+.list-head h3 { margin: 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+.list-head.warn h3 { color: var(--warn); }
+.link { background: none; border: 0; padding: 4px 6px; cursor: pointer; color: var(--hot-b); font-size: 0.82rem; font-weight: 700; border-radius: 8px; }
+.tasks { list-style: none; margin: 0; padding: 0; }
+.task { display: flex; align-items: flex-start; gap: 4px; border-top: 1px solid var(--line); }
+.task:first-child { border-top: 0; }
+.tick {
+  flex: none; width: 46px; height: 46px; border: 0; background: none; padding: 0; cursor: pointer;
+  display: grid; place-items: center;
+}
+.tick i {
+  width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center;
+  transition: background .15s ease, border-color .15s ease;
+}
+.tick svg { width: 14px; height: 14px; opacity: 0; }
+.tick svg path { fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.task.done .tick i { background: var(--hot-b); border-color: var(--hot-b); }
+.task.done .tick svg { opacity: 1; }
+.tbody {
+  flex: 1; min-width: 0; border: 0; background: none; text-align: left; cursor: pointer;
+  padding: 12px 6px 12px 0; display: flex; flex-direction: column; gap: 2px;
+}
+.ttl { font-weight: 600; font-size: 1rem; overflow-wrap: anywhere; }
+.task.done .ttl { text-decoration: line-through; color: var(--muted); }
+.meta { color: var(--muted); font-size: 0.8rem; font-weight: 600; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.meta .time { color: var(--hot-b); font-variant-numeric: tabular-nums; }
+.task.done .meta .time { color: var(--muted); }
+.meta .late { color: var(--warn); }
+.meta .note { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.empty { color: var(--muted); font-size: 0.9rem; margin: 4px 6px 10px; }
+
+/* Copia de seguridad */
+.backup { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.backup h3, .sheet h3, .sheet .lab { margin: 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+.backup p { margin: 0; color: var(--muted); font-size: 0.84rem; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn {
+  flex: 1 1 140px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+  font-size: 0.9rem; font-weight: 700; padding: 11px 12px; cursor: pointer; text-align: center;
+}
+.btn:active { background: var(--soft); }
+.btn.primary { background: var(--hot-b); border-color: var(--hot-b); color: #ffffff; padding: 14px; }
+.btn.danger { color: var(--warn); }
+.msg { color: var(--hot-b); font-size: 0.84rem; font-weight: 600; }
+.msg:empty { display: none; }
+
+/* Botón + */
+.fab {
+  position: fixed; z-index: 20; border: 0; cursor: pointer; padding: 0;
+  right: max(20px, calc(env(safe-area-inset-right, 0px) + 16px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  width: 62px; height: 62px; border-radius: 22px; color: #fff;
+  background: linear-gradient(150deg, var(--hot-a), var(--hot-b) 60%, var(--hot-c));
+  box-shadow: 0 10px 24px rgba(58, 45, 184, .4); display: grid; place-items: center;
+  transition: transform .12s ease;
+}
+.fab:active { transform: scale(.94); }
+.fab svg { width: 28px; height: 28px; }
+@media (min-width: 520px) { .fab { right: calc(50% - 220px + 4px); } }
+
+/* Aviso */
+.toast {
+  position: fixed; z-index: 30; left: 50%; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 98px);
+  background: var(--fg); color: var(--bg); border-radius: 14px; padding: 6px 6px 6px 16px;
+  display: flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 600; white-space: nowrap;
+  transition: transform .2s ease, opacity .2s ease; box-shadow: var(--shadow);
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+.toast button { border: 0; background: rgba(127,127,127,.25); color: inherit; font-weight: 700; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
+.toast button[hidden] { display: none; }
+
+/* Hoja inferior */
+dialog.sheet {
+  width: 100%; max-width: 440px; margin: auto auto 0; border: 0; padding: 0;
+  background: transparent; color: var(--fg);
+}
+dialog.sheet::backdrop { background: rgba(6, 5, 15, .45); }
+.sheet-inner {
+  background: var(--surface); border-radius: 24px 24px 0 0;
+  padding: 20px max(18px, env(safe-area-inset-left, 0px)) calc(env(safe-area-inset-bottom, 0px) + 20px) max(18px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 16px;
+}
+.sheet-top { display: flex; justify-content: space-between; align-items: center; }
+.sheet-top h2 { margin: 0; font-family: var(--font-display); font-size: 1.1rem; letter-spacing: -0.02em; }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.inp {
+  width: 100%; min-height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg);
+  color: var(--fg); font: inherit; font-size: 1rem; font-weight: 600; padding: 12px 14px;
+  -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none;
+}
+.inp:focus { outline: 2px solid var(--hot-b); outline-offset: -1px; }
+textarea.inp { min-height: 76px; resize: vertical; font-weight: 500; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px;
+  font-size: 0.88rem; font-weight: 700; cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--hot-b); border-color: var(--hot-b); color: #fff; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.two > div { min-width: 0; }
+.two .inp { min-width: 0; }
+.with-x { position: relative; }
+.with-x .inp { padding-right: 40px; }
+.x { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 1.1rem; }
+.x[hidden] { display: none; }
+.sheet-actions { display: flex; flex-direction: column; gap: 10px; }
+.sheet-actions .btn { flex: none; }
+.hidden { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ring .prog, .cell, .tick i, .fab, .toast { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 class="brand">Agenda</h1>
+    <span class="date" id="date"></span>
+  </header>
+
+  <section class="card hero" id="hero">
+    <div class="hero-top">
+      <div>
+        <h2 class="day-name" id="dayName">Hoy</h2>
+        <p class="day-sub" id="daySub"></p>
+        <p class="day-status" id="dayStatus" aria-live="polite"></p>
+      </div>
+      <div class="ring" aria-hidden="true">
+        <svg viewBox="0 0 76 76"><circle class="track" cx="38" cy="38" r="32"></circle><circle class="prog" id="prog" cx="38" cy="38" r="32"></circle></svg>
+        <div class="ring-in" id="ringIn"></div>
+      </div>
+    </div>
+
+    <div class="cal-nav">
+      <button class="arrow" id="prev" type="button" aria-label="Anterior">‹</button>
+      <h3 id="calTitle"></h3>
+      <button class="pill" id="goToday" type="button">Hoy</button>
+      <button class="pill" id="mode" type="button">Mes</button>
+      <button class="arrow" id="next" type="button" aria-label="Siguiente">›</button>
+    </div>
+    <div class="wk hidden" id="wkHead" aria-hidden="true"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="card list-card hidden" id="lateCard">
+    <div class="list-head warn">
+      <h3 id="lateTitle">Atrasadas</h3>
+      <button class="link" id="lateMove" type="button">Pasar todas a hoy</button>
+    </div>
+    <ul class="tasks" id="lateList"></ul>
+  </section>
+
+  <section class="card list-card">
+    <div class="list-head">
+      <h3 id="dayTitle">Para hoy</h3>
+      <button class="link hidden" id="clearDone" type="button">Quitar hechas</button>
+    </div>
+    <ul class="tasks" id="dayList"></ul>
+    <p class="empty hidden" id="dayEmpty">Nada apuntado. Toca + para añadir algo.</p>
+  </section>
+
+  <section class="card list-card hidden" id="nodateCard">
+    <div class="list-head"><h3>Sin fecha</h3></div>
+    <ul class="tasks" id="nodateList"></ul>
+  </section>
+
+  <section class="card backup">
+    <h3>Copia de seguridad</h3>
+    <p>Tus tareas se guardan solo en este móvil. Guarda una copia de vez en cuando por si cambias de teléfono.</p>
+    <div class="row">
+      <button class="btn" id="exportBtn" type="button">Guardar copia</button>
+      <button class="btn" id="importBtn" type="button">Restaurar copia</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json,text/plain" hidden>
+    <span class="msg" id="backupMsg"></span>
+  </section>
+</main>
+
+<button class="fab" id="fab" type="button" aria-label="Nueva tarea">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+</button>
+
+<div class="toast" id="toast" role="status"><span id="toastText"></span><button type="button" id="toastUndo" hidden>Deshacer</button></div>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
+  <form class="sheet-inner" id="form" method="dialog" autocomplete="off">
+    <div class="sheet-top">
+      <h2 id="sheetTitle">Nueva tarea</h2>
+      <button class="icon-btn" id="closeSheet" type="button" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+
+    <input class="inp" id="fTitle" type="text" placeholder="¿Qué tienes que hacer?" maxlength="200" enterkeyhint="done" aria-label="Tarea">
+
+    <div class="field">
+      <span class="lab">Cuándo</span>
+      <div class="chips">
+        <button class="chip" type="button" data-when="today">Hoy</button>
+        <button class="chip" type="button" data-when="tomorrow">Mañana</button>
+        <button class="chip" type="button" data-when="none">Sin fecha</button>
+      </div>
+      <div class="two">
+        <div class="with-x"><input class="inp" id="fDate" type="date" aria-label="Día"></div>
+        <div class="with-x">
+          <input class="inp" id="fTime" type="time" aria-label="Hora (opcional)">
+          <button class="x" id="clearTime" type="button" aria-label="Quitar hora">×</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="lab" for="fNote">Nota</label>
+      <textarea class="inp" id="fNote" placeholder="Opcional" maxlength="1000"></textarea>
+    </div>
+
+    <div class="sheet-actions">
+      <button class="btn primary" type="submit">Guardar</button>
+      <button class="btn danger hidden" id="delBtn" type="button">Borrar tarea</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  const DOW = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  const DOW_S = ["D", "L", "M", "X", "J", "V", "S"];
+  const MONTHS = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const MON_S = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const LS_KEY = "agenda-tareas";
+  const LS_SET = "agenda-ajustes";
+  const CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"></path></svg>';
+
+  let tasks = [];
+  let settings = { month: false };
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, "0");
+  const key = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const fromKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const todayKey = () => key(new Date());
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const mondayOf = d => addDays(d, -((d.getDay() + 6) % 7));
+
+  let sel = todayKey();
+  let anchor = fromKey(sel); // cualquier día dentro de la semana o el mes que se ve
+
+  function load() {
+    try { const r = localStorage.getItem(LS_KEY); if (r) tasks = (JSON.parse(r) || []).filter(t => t && t.id && t.t); } catch (e) {}
+    try { const s = localStorage.getItem(LS_SET); if (s) settings = Object.assign(settings, JSON.parse(s) || {}); } catch (e) {}
+  }
+  function save() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(tasks)); } catch (e) {}
+    try { localStorage.setItem(LS_SET, JSON.stringify(settings)); } catch (e) {}
+  }
+
+  function sortTasks(a, b) {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    if (a.h && b.h && a.h !== b.h) return a.h < b.h ? -1 : 1;
+    if (a.h && !b.h) return -1;
+    if (!a.h && b.h) return 1;
+    return (a.c || 0) - (b.c || 0);
+  }
+
+  function relName(k) {
+    const t = todayKey();
+    if (k === t) return "Hoy";
+    if (k === key(addDays(fromKey(t), 1))) return "Mañana";
+    if (k === key(addDays(fromKey(t), -1))) return "Ayer";
+    return null;
+  }
+  function longDate(k) { const d = fromKey(k); return DOW[d.getDay()] + ", " + d.getDate() + " de " + MONTHS[d.getMonth()]; }
+  function shortDate(k) {
+    const r = relName(k); if (r) return r.toLowerCase();
+    const d = fromKey(k); return DOW[d.getDay()].slice(0, 3) + " " + d.getDate() + " " + MON_S[d.getMonth()];
+  }
+
+  // Resumen de cada día para los puntos del calendario
+  function dayInfo() {
+    const info = {};
+    tasks.forEach(t => {
+      if (!t.d) return;
+      const i = info[t.d] || (info[t.d] = { total: 0, pending: 0 });
+      i.total++; if (!t.done) i.pending++;
+    });
+    return info;
+  }
+
+  function taskRow(t, opts) {
+    const li = document.createElement("li");
+    li.className = "task" + (t.done ? " done" : "");
+    const tick = document.createElement("button");
+    tick.type = "button"; tick.className = "tick";
+    tick.setAttribute("aria-pressed", t.done ? "true" : "false");
+    tick.setAttribute("aria-label", (t.done ? "Desmarcar: " : "Marcar como hecha: ") + t.t);
+    tick.innerHTML = "<i>" + CHECK + "</i>";
+    tick.addEventListener("click", () => toggleDone(t.id));
+    const body = document.createElement("button");
+    body.type = "button"; body.className = "tbody";
+    body.setAttribute("aria-label", "Editar: " + t.t);
+    const ttl = document.createElement("span"); ttl.className = "ttl"; ttl.textContent = t.t;
+    body.appendChild(ttl);
+    const bits = [];
+    if (opts && opts.showDate && t.d) bits.push(["late", shortDate(t.d)]);
+    if (t.h) bits.push(["time", t.h]);
+    if (t.n) bits.push(["note", t.n.replace(/\s+/g, " ")]);
+    if (bits.length) {
+      const meta = document.createElement("span"); meta.className = "meta";
+      bits.forEach(([c, txt]) => { const s = document.createElement("span"); s.className = c; s.textContent = txt; meta.appendChild(s); });
+      body.appendChild(meta);
+    }
+    body.addEventListener("click", () => openSheet(t.id));
+    li.appendChild(tick); li.appendChild(body);
+    return li;
+  }
+
+  function fillList(ul, list, opts) {
+    ul.textContent = "";
+    list.forEach(t => ul.appendChild(taskRow(t, opts)));
+  }
+
+  function render() {
+    const now = new Date();
+    const today = key(now);
+    $("date").textContent = DOW[now.getDay()] + ", " + now.getDate() + " de " + MONTHS[now.getMonth()];
+
+    // Día elegido
+    const rel = relName(sel);
+    $("dayName").textContent = rel || cap(DOW[fromKey(sel).getDay()]) + " " + fromKey(sel).getDate();
+    $("daySub").textContent = rel ? longDate(sel) : MONTHS[fromKey(sel).getMonth()] + " " + fromKey(sel).getFullYear();
+    const dayTasks = tasks.filter(t => t.d === sel).sort(sortTasks);
+    const total = dayTasks.length, done = dayTasks.filter(t => t.done).length, pending = total - done;
+    $("dayStatus").textContent = !total ? "Nada apuntado"
+      : !pending ? (total === 1 ? "Hecha" : "Todo hecho")
+      : done ? done + " de " + total + " hechas" : (pending === 1 ? "1 cosa por hacer" : pending + " cosas por hacer");
+    $("prog").style.strokeDashoffset = String(201.06 * (1 - (total ? done / total : 0)));
+    const ringIn = $("ringIn");
+    if (total && !pending) ringIn.innerHTML = '<svg class="ok" viewBox="0 0 30 30"><path d="M7 15.5l5.5 5.5L23 9.5"></path></svg>';
+    else ringIn.innerHTML = '<span class="ring-num">' + pending + '</span><span class="ring-lbl">' + (pending === 1 ? "queda" : "quedan") + "</span>";
+
+    // Semana o mes
+    const info = dayInfo();
+    const month = !!settings.month;
+    $("mode").textContent = month ? "Semana" : "Mes";
+    $("wkHead").classList.toggle("hidden", !month);
+    $("goToday").classList.toggle("hidden", sel === today);
+    const grid = $("grid");
+    grid.className = "grid" + (month ? " month" : "");
+    grid.textContent = "";
+    let start, count;
+    if (month) {
+      const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+      $("calTitle").textContent = cap(MONTHS[first.getMonth()]) + " " + first.getFullYear();
+      const offset = (first.getDay() + 6) % 7;
+      for (let i = 0; i < offset; i++) { const b = document.createElement("span"); b.className = "cell blank"; grid.appendChild(b); }
+      start = first; count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    } else {
+      start = mondayOf(anchor); count = 7;
+      const end = addDays(start, 6);
+      $("calTitle").textContent = start.getMonth() === end.getMonth()
+        ? start.getDate() + " – " + end.getDate() + " " + MONTHS[end.getMonth()]
+        : start.getDate() + " " + MON_S[start.getMonth()] + " – " + end.getDate() + " " + MON_S[end.getMonth()];
+    }
+    for (let i = 0; i < count; i++) {
+      const d = addDays(start, i), k = key(d), inf = info[k];
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cell" + (k === sel ? " sel" : "") + (k === today ? " today" : "") + (k < today ? " past" : "")
+        + (inf ? (inf.pending ? " has" : " alldone") : "");
+      b.innerHTML = (month ? "" : '<span class="w">' + DOW_S[d.getDay()] + "</span>") + '<span class="n">' + d.getDate() + '</span><span class="dot"></span>';
+      b.setAttribute("aria-pressed", k === sel ? "true" : "false");
+      b.setAttribute("aria-label", longDate(k) + (inf ? (inf.pending ? ", " + inf.pending + " pendientes" : ", todo hecho") : ""));
+      b.addEventListener("click", () => { sel = k; render(); });
+      grid.appendChild(b);
+    }
+
+    // Atrasadas (solo al ver hoy)
+    const late = tasks.filter(t => t.d && t.d < today && !t.done).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : sortTasks(a, b));
+    const showLate = sel === today && late.length > 0;
+    $("lateCard").classList.toggle("hidden", !showLate);
+    if (showLate) {
+      $("lateTitle").textContent = "Atrasadas (" + late.length + ")";
+      fillList($("lateList"), late, { showDate: true });
+    }
+
+    // Lista del día
+    $("dayTitle").textContent = rel ? "Para " + rel.toLowerCase() : "Para el " + shortDate(sel);
+    fillList($("dayList"), dayTasks);
+    $("dayEmpty").classList.toggle("hidden", total > 0);
+    $("clearDone").classList.toggle("hidden", done === 0);
+
+    // Sin fecha
+    const nodate = tasks.filter(t => !t.d).sort(sortTasks);
+    $("nodateCard").classList.toggle("hidden", nodate.length === 0);
+    fillList($("nodateList"), nodate);
+  }
+
+  function toggleDone(id) {
+    const t = tasks.find(x => x.id === id); if (!t) return;
+    t.done = !t.done;
+    t.da = t.done ? new Date().toISOString() : null;
+    if (t.done && navigator.vibrate) navigator.vibrate(10);
+    save(); render();
+  }
+
+  function select(k) {
+    sel = k; anchor = fromKey(k); render();
+  }
+
+  // Navegación del calendario
+  function shift(dir) {
+    if (settings.month) anchor = new Date(anchor.getFullYear(), anchor.getMonth() + dir, 1);
+    else anchor = addDays(anchor, 7 * dir);
+    // el día elegido se mueve con la vista para que la lista siga lo que ves
+    if (settings.month) {
+      const s = fromKey(sel);
+      const last = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0).getDate();
+      sel = key(new Date(anchor.getFullYear(), anchor.getMonth(), Math.min(s.getDate(), last)));
+      if (sel.slice(0, 7) === todayKey().slice(0, 7)) sel = todayKey();
+    } else {
+      sel = key(addDays(fromKey(sel), 7 * dir));
+      const t = todayKey();
+      if (key(mondayOf(fromKey(sel))) === key(mondayOf(fromKey(t)))) sel = t;
+    }
+    render();
+  }
+  $("prev").addEventListener("click", () => shift(-1));
+  $("next").addEventListener("click", () => shift(1));
+  $("goToday").addEventListener("click", () => select(todayKey()));
+  $("mode").addEventListener("click", () => { settings.month = !settings.month; anchor = fromKey(sel); save(); render(); });
+
+  // Deslizar el calendario con el dedo
+  let sx = null, sy = null;
+  const hero = $("hero");
+  hero.addEventListener("touchstart", e => { const p = e.touches[0]; sx = p.clientX; sy = p.clientY; }, { passive: true });
+  hero.addEventListener("touchend", e => {
+    if (sx === null) return;
+    const p = e.changedTouches[0], dx = p.clientX - sx, dy = p.clientY - sy;
+    sx = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) shift(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  // Atrasadas y hechas
+  $("lateMove").addEventListener("click", () => {
+    const t = todayKey(); let n = 0;
+    tasks.forEach(x => { if (x.d && x.d < t && !x.done) { x.d = t; n++; } });
+    save(); render(); toast(n === 1 ? "1 tarea pasada a hoy" : n + " tareas pasadas a hoy");
+  });
+  $("clearDone").addEventListener("click", () => {
+    const removed = tasks.filter(t => t.d === sel && t.done);
+    tasks = tasks.filter(t => !(t.d === sel && t.done));
+    save(); render();
+    toast(removed.length === 1 ? "1 tarea quitada" : removed.length + " tareas quitadas", () => { tasks = tasks.concat(removed); save(); render(); });
+  });
+
+  // Aviso con deshacer
+  let toastTimer = null, undoFn = null;
+  function toast(text, undo) {
+    $("toastText").textContent = text;
+    undoFn = undo || null;
+    $("toastUndo").hidden = !undo;
+    $("toast").classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { $("toast").classList.remove("show"); undoFn = null; }, undo ? 5000 : 2200);
+  }
+  $("toastUndo").addEventListener("click", () => {
+    if (undoFn) undoFn();
+    undoFn = null; clearTimeout(toastTimer); $("toast").classList.remove("show");
+  });
+
+  // Hoja de nueva tarea / editar
+  const dlg = $("sheet");
+  let editing = null;
+  function syncChips() {
+    const v = $("fDate").value, t = todayKey(), m = key(addDays(fromKey(t), 1));
+    document.querySelectorAll("[data-when]").forEach(c => {
+      const w = c.dataset.when;
+      c.setAttribute("aria-pressed", (w === "today" && v === t) || (w === "tomorrow" && v === m) || (w === "none" && !v) ? "true" : "false");
+    });
+    $("clearTime").hidden = !$("fTime").value;
+  }
+  function openSheet(id) {
+    editing = id || null;
+    const t = id ? tasks.find(x => x.id === id) : null;
+    $("sheetTitle").textContent = t ? "Editar tarea" : "Nueva tarea";
+    $("fTitle").value = t ? t.t : "";
+    $("fDate").value = t ? (t.d || "") : sel;
+    $("fTime").value = t ? (t.h || "") : "";
+    $("fNote").value = t ? (t.n || "") : "";
+    $("delBtn").classList.toggle("hidden", !t);
+    syncChips();
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    if (!t) $("fTitle").focus();
+  }
+  function closeSheet() { $("fTitle").blur(); if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); }
+  $("fab").addEventListener("click", () => openSheet(null));
+  $("closeSheet").addEventListener("click", closeSheet);
+  dlg.addEventListener("click", e => { if (e.target === dlg) closeSheet(); });
+  document.querySelectorAll("[data-when]").forEach(c => c.addEventListener("click", () => {
+    const w = c.dataset.when, t = todayKey();
+    $("fDate").value = w === "today" ? t : w === "tomorrow" ? key(addDays(fromKey(t), 1)) : "";
+    syncChips();
+  }));
+  $("fDate").addEventListener("input", syncChips);
+  $("fDate").addEventListener("change", syncChips);
+  $("fTime").addEventListener("input", syncChips);
+  $("fTime").addEventListener("change", syncChips);
+  $("clearTime").addEventListener("click", () => { $("fTime").value = ""; syncChips(); });
+
+  $("form").addEventListener("submit", e => {
+    e.preventDefault();
+    const title = $("fTitle").value.trim();
+    if (!title) { $("fTitle").focus(); return; }
+    const d = /^\d{4}-\d{2}-\d{2}$/.test($("fDate").value) ? $("fDate").value : null;
+    const h = /^\d{2}:\d{2}/.test($("fTime").value) ? $("fTime").value.slice(0, 5) : "";
+    const n = $("fNote").value.trim();
+    if (editing) {
+      const t = tasks.find(x => x.id === editing);
+      if (t) Object.assign(t, { t: title, d, h, n });
+    } else {
+      tasks.push({ id: uid(), t: title, d, h, n, done: false, c: Date.now() });
+    }
+    save();
+    closeSheet();
+    if (!editing && d && d !== sel) { select(d); toast("Apuntada para " + shortDate(d)); }
+    else render();
+  });
+
+  $("delBtn").addEventListener("click", () => {
+    const i = tasks.findIndex(x => x.id === editing);
+    if (i < 0) return;
+    const [removed] = tasks.splice(i, 1);
+    save(); closeSheet(); render();
+    toast("Tarea borrada", () => { tasks.splice(Math.min(i, tasks.length), 0, removed); save(); render(); });
+  });
+
+  // Cambio de día: si la app se queda abierta a medianoche o vuelves otro día, se pone al día sola
+  let shownDay = todayKey();
+  function refresh() {
+    const k = todayKey();
+    if (k !== shownDay) { if (sel === shownDay) { sel = k; anchor = fromKey(k); } shownDay = k; }
+    render();
+  }
+  function scheduleMidnight() {
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5);
+    setTimeout(() => { refresh(); scheduleMidnight(); }, next - now);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+  window.addEventListener("pageshow", refresh);
+  scheduleMidnight();
+
+  // Copia de seguridad
+  $("exportBtn").addEventListener("click", async () => {
+    const json = JSON.stringify({ app: "agenda", version: 1, tasks }, null, 1);
+    const name = "agenda-" + todayKey() + ".json";
+    try {
+      const file = new File([json], name, { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "Copia de Agenda" });
+        $("backupMsg").textContent = "Copia lista. Guárdala en Archivos o en iCloud.";
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    $("backupMsg").textContent = "Copia descargada.";
+  });
+  $("importBtn").addEventListener("click", () => $("importFile").click());
+  $("importFile").addEventListener("change", async e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (!data || !Array.isArray(data.tasks)) throw new Error("formato");
+      const have = new Set(tasks.map(t => t.id));
+      let added = 0;
+      data.tasks.forEach(t => {
+        if (!t || typeof t.t !== "string" || !t.t.trim() || !t.id || have.has(t.id)) return;
+        tasks.push({
+          id: String(t.id), t: t.t.slice(0, 200),
+          d: /^\d{4}-\d{2}-\d{2}$/.test(t.d) ? t.d : null,
+          h: /^\d{2}:\d{2}$/.test(t.h) ? t.h : "",
+          n: typeof t.n === "string" ? t.n.slice(0, 1000) : "",
+          done: !!t.done, da: t.da || null, c: Number(t.c) || Date.now()
+        });
+        added++;
+      });
+      save(); render();
+      $("backupMsg").textContent = added ? "Restauradas " + added + " tareas." : "La copia no tenía tareas nuevas.";
+    } catch (err) {
+      $("backupMsg").textContent = "Ese archivo no es una copia de Agenda. Elige el .json que guardaste.";
+    }
+  });
+
+  load();
+  render();
+
+  if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(() => {}); }
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+  }
+})();
+</script>
+</body>
+</html>
