@@ -65,6 +65,7 @@ button { font: inherit; color: inherit; }
 
 header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 2px 0 6px 4px; }
 .brand { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; margin: 0; }
+.head-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .date { color: var(--muted); font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .icon-btn {
   width: 38px; height: 38px; flex: none; border-radius: 12px; border: 1px solid var(--line);
@@ -165,7 +166,11 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .meta .note { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .empty { color: var(--muted); font-size: 0.9rem; margin: 4px 6px 10px; }
 
-.sheet h3, .sheet .lab { margin: 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+/* Copia de seguridad */
+.backup { display: flex; flex-direction: column; gap: 10px; }
+.backup h3, .sheet h3, .sheet .lab { margin: 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+.backup p { margin: 0; color: var(--muted); font-size: 0.84rem; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn {
   flex: 1 1 140px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg);
   font-size: 0.9rem; font-weight: 700; padding: 11px 12px; cursor: pointer; text-align: center;
@@ -249,7 +254,12 @@ textarea.inp { min-height: 76px; resize: vertical; font-weight: 500; }
 <main>
   <header>
     <h1 class="brand">Agenda</h1>
-    <span class="date" id="date"></span>
+    <div class="head-right">
+      <span class="date" id="date"></span>
+      <button class="icon-btn" id="openSettings" type="button" aria-label="Ajustes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2"></circle><circle cx="8" cy="17" r="2"></circle></svg>
+      </button>
+    </div>
   </header>
 
   <section class="card hero" id="hero">
@@ -343,6 +353,27 @@ textarea.inp { min-height: 76px; resize: vertical; font-weight: 500; }
       <button class="btn danger hidden" id="delBtn" type="button">Borrar tarea</button>
     </div>
   </form>
+</dialog>
+
+<dialog class="sheet" id="settings" aria-labelledby="settingsTitle">
+  <div class="sheet-inner">
+    <div class="sheet-top">
+      <h2 id="settingsTitle">Ajustes</h2>
+      <button class="icon-btn" id="closeSettings" type="button" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+    <div class="backup">
+      <h3>Copia de seguridad</h3>
+      <p>Tus tareas se guardan solo en este móvil. Guarda una copia de vez en cuando por si cambias de teléfono.</p>
+      <div class="row">
+        <button class="btn" id="exportBtn" type="button">Guardar copia</button>
+        <button class="btn" id="importBtn" type="button">Restaurar copia</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json,text/plain" hidden>
+      <span class="msg" id="backupMsg"></span>
+    </div>
+  </div>
 </dialog>
 
 <script>
@@ -674,6 +705,61 @@ textarea.inp { min-height: 76px; resize: vertical; font-weight: 500; }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   window.addEventListener("pageshow", refresh);
   scheduleMidnight();
+
+  // Ajustes
+  const sdlg = $("settings");
+  $("openSettings").addEventListener("click", () => { $("backupMsg").textContent = ""; if (sdlg.showModal) sdlg.showModal(); else sdlg.setAttribute("open", ""); });
+  function closeSettings() { if (sdlg.close) sdlg.close(); else sdlg.removeAttribute("open"); }
+  $("closeSettings").addEventListener("click", closeSettings);
+  sdlg.addEventListener("click", e => { if (e.target === sdlg) closeSettings(); });
+
+  // Copia de seguridad
+  $("exportBtn").addEventListener("click", async () => {
+    const json = JSON.stringify({ app: "agenda", version: 1, tasks }, null, 1);
+    const name = "agenda-" + todayKey() + ".json";
+    try {
+      const file = new File([json], name, { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "Copia de Agenda" });
+        $("backupMsg").textContent = "Copia lista. Guárdala en Archivos o en iCloud.";
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    $("backupMsg").textContent = "Copia descargada.";
+  });
+  $("importBtn").addEventListener("click", () => $("importFile").click());
+  $("importFile").addEventListener("change", async e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (!data || !Array.isArray(data.tasks)) throw new Error("formato");
+      const have = new Set(tasks.map(t => t.id));
+      let added = 0;
+      data.tasks.forEach(t => {
+        if (!t || typeof t.t !== "string" || !t.t.trim() || !t.id || have.has(t.id)) return;
+        tasks.push({
+          id: String(t.id), t: t.t.slice(0, 200),
+          d: /^\d{4}-\d{2}-\d{2}$/.test(t.d) ? t.d : null,
+          h: /^\d{2}:\d{2}$/.test(t.h) ? t.h : "",
+          n: typeof t.n === "string" ? t.n.slice(0, 1000) : "",
+          done: !!t.done, da: t.da || null, c: Number(t.c) || Date.now()
+        });
+        added++;
+      });
+      save(); render();
+      $("backupMsg").textContent = added ? "Restauradas " + added + " tareas." : "La copia no tenía tareas nuevas.";
+    } catch (err) {
+      $("backupMsg").textContent = "Ese archivo no es una copia de Agenda. Elige el .json que guardaste.";
+    }
+  });
 
   load();
   render();
