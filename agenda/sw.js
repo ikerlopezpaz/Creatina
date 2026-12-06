@@ -1,5 +1,5 @@
 // Guarda la app en el iPhone para que abra sin conexión.
-const CACHE = "agenda-v5";
+const CACHE = "agenda-v6";
 // Si la red tarda más que esto (poca cobertura), se abre la copia guardada al momento.
 const NET_TIMEOUT_MS = 1500;
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];

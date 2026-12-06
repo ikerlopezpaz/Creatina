@@ -420,7 +420,7 @@ textarea.inp { min-height: 76px; resize: vertical; }
   const CAKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"></path><path d="M5 16c1.5 1.2 3 1.2 4.5 0s3-1.2 4.5 0 3 1.2 4.5 0"></path><path d="M12 12V8M12 5.5c.8-.8.8-1.7 0-2.5-.8.8-.8 1.7 0 2.5z"></path></svg>';
 
   const BASE_TYPES = [
-    { id: "tarea",   name: "Tarea",      color: "#4f46e5", ph: "¿Qué tienes que hacer?" },
+    { id: "tarea",   name: "Defensa",    color: "#4f46e5", ph: "¿Qué tienes que defender?" },
     { id: "examen",  name: "Examen",     color: "#e5484d", ph: "¿De qué asignatura?" },
     { id: "entrega", name: "Entrega",    color: "#8e4ec6", ph: "¿Qué práctica o trabajo?" },
     { id: "cumple",  name: "Cumpleaños", color: "#d6409f", ph: "¿De quién es?", event: true, repeat: "y" },
@@ -630,13 +630,13 @@ textarea.inp { min-height: 76px; resize: vertical; }
     $("dayEmpty").classList.toggle("hidden", dayItems.length > 0);
     $("clearDone").classList.toggle("hidden", !dayItems.some(t => !t.r && !isEvent(t) && t.done));
 
-    // Próximos días: lo que no es una tarea normal, en los próximos 30 días
+    // Próximos días: todo lo pendiente de los próximos 30 días
     const soon = [], seen = new Set();
     if (sel === today) {
       for (let i = 1; i <= 30 && soon.length < 6; i++) {
         const k = key(addDays(fromKey(today), i));
         itemsOn(k).sort(sortFor(k)).forEach(t => {
-          if (soon.length >= 6 || seen.has(t.id) || t.k === "tarea" || (!isEvent(t) && isDone(t, k))) return;
+          if (soon.length >= 6 || seen.has(t.id) || (!isEvent(t) && isDone(t, k))) return;
           seen.add(t.id); soon.push([t, k]);
         });
       }
