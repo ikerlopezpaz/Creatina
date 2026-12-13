@@ -1,7 +1,7 @@
 {
  "app": "agenda",
  "plan": "5K por debajo de 22:00 (test 23 de enero de 2027)",
- "version": "2026-12-13a",
+ "version": "2026-12-13b",
  "tasks": [
   {
    "id": "plan5k-2026-12-08",
@@ -77,8 +77,8 @@
    "id": "plan5k-2026-12-31",
    "d": "2026-12-31",
    "k": "running",
-   "t": "🏃 San Silvestre Ourensá (5,8 km)",
-   "n": "Salida 16:30, rúa do Progreso. Calentamiento 12-15 min + aceleraciones. Km 1 a 4:25-4:30, luego 4:22-4:25; apretar solo desde el km 5. Mirar el tiempo en el km 5 (referencia: ~22:00). Enfriamiento 10 min. Día antes: sin pierna."
+   "t": "🏃 San Silvestre Ourensá (6 km)",
+   "n": "Salida 16:30, rúa do Progreso. 2 vueltas de ~3 km. Calentamiento 12-15 min + aceleraciones. Km 1 a 4:25-4:30, luego 4:22-4:25; apretar desde el km 5 (último km por el Casco Vello). Mirar el tiempo en el km 5 (referencia: ~22:00). Meta en ~26:00. Enfriamiento 10 min. Día antes: sin pierna."
   },
   {
    "id": "plan5k-2027-01-02",
