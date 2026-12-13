@@ -1,7 +1,7 @@
 {
  "app": "agenda",
  "plan": "5K por debajo de 22:00 (test 23 de enero de 2027)",
- "version": "2026-12-09a",
+ "version": "2026-12-13a",
  "tasks": [
   {
    "id": "plan5k-2026-12-08",
@@ -70,22 +70,22 @@
    "id": "plan5k-2026-12-29",
    "d": "2026-12-29",
    "k": "running",
-   "t": "Pista 3×1600",
-   "n": "Calentamiento 12-15 min. 3×1600 en 6:43-6:50 (4:12-4:16/km), recuperación 3:00. Enfriamiento 10 min."
+   "t": "6 km suaves + aceleraciones",
+   "n": "Sustituye al 3×1600 (el jueves es la San Silvestre). 5-6 km en zona 2 y 4-6 aceleraciones de 20 s al final."
   },
   {
    "id": "plan5k-2026-12-31",
    "d": "2026-12-31",
    "k": "running",
-   "t": "6 km suaves",
-   "n": "Zona 2 (142-154 ppm)."
+   "t": "🏃 San Silvestre Ourensá (5,8 km)",
+   "n": "Salida 16:30, rúa do Progreso. Calentamiento 12-15 min + aceleraciones. Km 1 a 4:25-4:30, luego 4:22-4:25; apretar solo desde el km 5. Mirar el tiempo en el km 5 (referencia: ~22:00). Enfriamiento 10 min. Día antes: sin pierna."
   },
   {
    "id": "plan5k-2027-01-02",
    "d": "2027-01-02",
    "k": "running",
-   "t": "12 km suaves",
-   "n": "Zona 2 (142-154 ppm). Primer km a 6:30."
+   "t": "10 km suaves",
+   "n": "Dos días después de la San Silvestre: muy suaves, zona 2 (142-154 ppm). Primer km a 6:30."
   },
   {
    "id": "plan5k-2027-01-05",
