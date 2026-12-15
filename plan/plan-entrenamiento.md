@@ -30,7 +30,7 @@ La exigencia va en los **martes** (series cada vez más rápidas) y en los final
 - Rodaje suave: **zona 2 (142-154 ppm)**, sin pasar de 155. Primer km a 6:30. Si sube, bajar ritmo aunque salga a 6:20-6:30.
 - Pista: series por distancia; el reloj pasa solo a recuperación. BACK solo para empezar cada serie.
 - Forerunner 165 no admite "Omitir última recuperación": tras la última serie, BACK para pasar al enfriamiento. Tras cambiar un entreno, enviarlo al dispositivo y sincronizar.
-- Entrenos en el reloj: "Pista 6x400", "Pista 5x800" (6 rep.), "Pista 4x1000".
+- Entrenos en el reloj: "Pista 6x400", "Pista 5x800" (6 rep.), "Pista 4x1000", "Pista 5x1000" (creado 15/12, nota 4:08-4:12).
 - La primera serie siempre la más controlada. Tendencia: las series salen más rápidas de lo marcado con el pulso controlado.
 - Frío: calentamiento completo (12-15 min), capas que se puedan quitar, guantes.
 - Lluvia: mejor mojarse que cinta (la cinta le carga mucho y se recalienta).
