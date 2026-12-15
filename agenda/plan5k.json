@@ -1,7 +1,7 @@
 {
  "app": "agenda",
  "plan": "5K por debajo de 22:00 (test 23 de enero de 2027)",
- "version": "2026-12-13b",
+ "version": "2026-12-15a",
  "tasks": [
   {
    "id": "plan5k-2026-12-08",
@@ -30,13 +30,6 @@
    "k": "running",
    "t": "Pista 5×1000",
    "n": "Calentamiento 12-15 min. 5×1000 en 4:08-4:12 (la primera a 4:12). Recuperación 2:30. Enfriamiento 8-10 min."
-  },
-  {
-   "id": "plan5k-2026-12-17",
-   "d": "2026-12-17",
-   "k": "running",
-   "t": "6 km suaves",
-   "n": "Zona 2 (142-154 ppm). Primer km a 6:30."
   },
   {
    "id": "plan5k-2026-12-19",
