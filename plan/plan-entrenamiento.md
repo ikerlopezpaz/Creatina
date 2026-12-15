@@ -106,6 +106,7 @@ Historial de ajustes: 24/11 y 01/12 (tras 6×800 y 4×1000); 09/12 ritmos más e
 
 ## Semana 14–20 dic
 - Mar 15: 5×1000 planificado → **3×1000** (cortado por **dolor lumbar fuerte**; Iker: "tengo demasiada carga") — 4:01, 4:01, 4:19 (GAP 3:58, 4:18, 4:11) · objetivo era 4:08-4:12 (1.ª a 4:12): las dos primeras 7-11 s/km más rápidas · pulso medio 171, 168, 175, máx 182-186 (**Z5**; en el 4×1000 del 01/12 el máx fue 177) · rec. 2:31 y 2:30 · calentamiento solo ~7,5 min (1 km a 5:55 + 200 m) · enfriamiento ~5 min · total 4,85 km. Ese mismo día, gimnasio de espalda a mediodía.
+- Sáb 19: Iker intentará los 12 km "sobre la marcha"; si la lumbar se carga mucho, para.
 
 ## Historial pista
 - 13/10: 600 + 3×400 (sin estructura)
