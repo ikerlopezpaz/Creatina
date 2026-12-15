@@ -1,6 +1,6 @@
 # Plan de entrenamiento – Iker
 
-Actualizado: 15/12/2026
+Actualizado: 15/12/2026 (noche)
 
 ## Sincronización con la Agenda
 La app Agenda (https://ikerlopezpaz.github.io/Creatina/agenda/, repo `ikerlopezpaz/Creatina`) lee **`agenda/plan5k.json`** al abrirse y actualiza las sesiones del plan (ids `plan5k-AAAA-MM-DD`, tipo `running`).
@@ -52,7 +52,7 @@ La exigencia va en los **martes** (series cada vez más rápidas) y en los final
 ## Fase 2 – Ritmo de 5K (14 dic – 10 ene) · Navidad flexible
 | Semana | Martes (pista) | Jueves | Sábado | Total |
 |---|---|---|---|---|
-| 14–20 dic | **5×1000 a 4:08-4:12** (1.ª a 4:12), rec. 2:30 | **Fútbol 7** (sustituye al rodaje; pierna del miércoles sin fallo) | 12 km, últimos 2 a **5:10-5:20** | ~19 km + fútbol |
+| 14–20 dic | **5×1000 a 4:08-4:12** (1.ª a 4:12), rec. 2:30 → **3×1000 ⚠️ (dolor lumbar)** | **Fútbol 7** (sustituye al rodaje; pierna del miércoles sin fallo) | 12 km, últimos 2 a **5:10-5:20** | ~19 km + fútbol |
 | 21–27 dic | Tempo: **2×2 km a 4:38-4:42**, rec. 2:00 | 6 km suaves | 12 km suaves | ~25 km |
 | 28 dic – 3 ene · **San Silvestre** | 5-6 km suaves + 4-6 aceleraciones de 20 s (sustituye al 3×1600) | **San Silvestre Ourensá, 6 km** (ver abajo) | **10 km** muy suaves | ~25 km |
 | 4–10 ene · **descarga** | 6×400 a **1:34-1:36**, rec. 2:00 | 5 km suaves | 8 km suaves | ~17 km |
@@ -104,6 +104,9 @@ Historial de ajustes: 24/11 y 01/12 (tras 6×800 y 4×1000); 09/12 ritmos más e
 - Sáb 12: 8 km ✅ — 48:19, 6:02/km, 149 ppm medio, máx 168 · **51% Z2**, 35% Z3 · parciales 5:45, 5:46, 6:17, 6:27, 5:43, 6:02, 6:15, 6:03 · pulso 123 → 146-151 (km 2-5) → 156-161 (km 6-8) · ritmo irregular, primer km rápido
 - Total semana: ~18,4 km (previsto ~17)
 
+## Semana 14–20 dic
+- Mar 15: 5×1000 planificado → **3×1000** (cortado por **dolor lumbar fuerte**; Iker: "tengo demasiada carga") — 4:01, 4:01, 4:19 (GAP 3:58, 4:18, 4:11) · objetivo era 4:08-4:12 (1.ª a 4:12): las dos primeras 7-11 s/km más rápidas · pulso medio 171, 168, 175, máx 182-186 (**Z5**; en el 4×1000 del 01/12 el máx fue 177) · rec. 2:31 y 2:30 · calentamiento solo ~7,5 min (1 km a 5:55 + 200 m) · enfriamiento ~5 min · total 4,85 km. Ese mismo día, gimnasio de espalda a mediodía.
+
 ## Historial pista
 - 13/10: 600 + 3×400 (sin estructura)
 - 20/10: 5×400 · media 1:45
@@ -114,6 +117,7 @@ Historial de ajustes: 24/11 y 01/12 (tras 6×800 y 4×1000); 09/12 ritmos más e
 - 24/11: 6×800 completo · rec. 2:30 fijas · media ~4:16/km
 - 01/12: 4×1000 completo · rec. 2:30 fijas · media ~4:15/km
 - 08/12: 6×400 (descarga) · rec. 2:00 · media ~1:38 (4:06/km) · muy cómodo
+- 15/12: 5×1000 planificado → 3×1000 (4:01, 4:01, 4:19) · cortado por dolor lumbar · pulso máx 186
 
 ## Historial rodaje suave (jueves)
 - 15/10: 5 km · 6:19 · 151 ppm
