@@ -1,7 +1,7 @@
 {
  "app": "agenda",
  "plan": "5K por debajo de 22:00 (test 23 de enero de 2027)",
- "version": "2026-12-15a",
+ "version": "2026-12-23a",
  "tasks": [
   {
    "id": "plan5k-2026-12-08",
@@ -44,13 +44,6 @@
    "k": "running",
    "t": "Tempo 2×2 km",
    "n": "Calentamiento 12-15 min. 2×2 km a 4:38-4:42, recuperación 2:00 trotando. Enfriamiento 10 min."
-  },
-  {
-   "id": "plan5k-2026-12-24",
-   "d": "2026-12-24",
-   "k": "running",
-   "t": "6 km suaves",
-   "n": "Zona 2 (142-154 ppm). Navidad: si no se puede, mínimo martes + sábado."
   },
   {
    "id": "plan5k-2026-12-26",

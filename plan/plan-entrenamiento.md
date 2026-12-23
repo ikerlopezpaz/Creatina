@@ -4,7 +4,7 @@ Actualizado: 23/12/2026
 
 ## Sincronización con la Agenda
 La app Agenda (https://ikerlopezpaz.github.io/Creatina/agenda/, repo `ikerlopezpaz/Creatina`) lee **`agenda/plan5k.json`** al abrirse y actualiza las sesiones del plan (ids `plan5k-AAAA-MM-DD`, tipo `running`).
-- **Cada vez que cambie una sesión futura de este plan, actualizar también `agenda/plan5k.json` y subir `version`** (actual: `2026-12-15a`); si no cambia la versión, la app no vuelve a aplicar el archivo.
+- **Cada vez que cambie una sesión futura de este plan, actualizar también `agenda/plan5k.json` y subir `version`** (actual: `2026-12-23a`); si no cambia la versión, la app no vuelve a aplicar el archivo.
 - La app solo toca sesiones del plan que no han pasado ni están marcadas como hechas; quita las futuras que ya no estén en el archivo. El resto de anotaciones no se tocan.
 - El gimnasio no va en la Agenda (solo carrera).
 - **Copia del plan en el repo:** `plan/plan-entrenamiento.md` (pública). Se actualiza a la vez que este documento; si el proyecto no deja guardar, la copia del repo es la última versión.
@@ -50,10 +50,12 @@ La exigencia va en los **martes** (series cada vez más rápidas) y en los final
 | 7–13 dic · **descarga** | 6×400 ✅ | 5 km ✅ (rápido) | 8 km ✅ | ~18,4 km |
 
 ## Fase 2 – Ritmo de 5K (14 dic – 10 ene) · Navidad flexible
+Iker quiere ser flexible en Navidad (23/12): lo mínimo, martes + sábado.
+
 | Semana | Martes (pista) | Jueves | Sábado | Total |
 |---|---|---|---|---|
 | 14–20 dic | **5×1000 a 4:08-4:12** (1.ª a 4:12), rec. 2:30 → **3×1000 ⚠️ (dolor lumbar)** | **Fútbol 7** (sustituye al rodaje; pierna del miércoles sin fallo) | 12 km, últimos 2 a **5:10-5:20** | ~19 km + fútbol |
-| 21–27 dic | Tempo: **2×2 km a 4:38-4:42**, rec. 2:00 | 6 km suaves | 12 km suaves | ~25 km |
+| 21–27 dic | Tempo: **2×2 km a 4:38-4:42**, rec. 2:00 ✅ (rápido, ~4:31) | **Pachanga** (en vez del rodaje) | 12 km suaves | ~19 km + fútbol |
 | 28 dic – 3 ene · **San Silvestre** | 5-6 km suaves + 4-6 aceleraciones de 20 s (sustituye al 3×1600) | **San Silvestre Ourensá, 6 km** (ver abajo) | **10 km** muy suaves | ~25 km |
 | 4–10 ene · **descarga** | 6×400 a **1:34-1:36**, rec. 2:00 | 5 km suaves | 8 km suaves | ~17 km |
 
@@ -70,7 +72,7 @@ La exigencia va en los **martes** (series cada vez más rápidas) y en los final
 | 11–17 ene | 3×1000 a **4:20** (ritmo de test) + 4×200 rápidos (40-42 s), rec. 2:30 | 5 km suaves | 10 km suaves | ~20 km |
 | 18–24 ene · **test** | 4×400 en **1:44** (4:20/km), rec. 2:00 | 4 km suaves + 4 aceleraciones | **TEST 5K < 22:00**: km 1 a 4:25, km 2-4 a 4:20, último a tope | ~15 km |
 
-Historial de ajustes: 24/11 y 01/12 (tras 6×800 y 4×1000); 09/12 ritmos más exigentes y objetivo sub-22; 13/12 San Silvestre el 31/12 (martes 29 suave, sábado 2 a 10 km); 15/12 fútbol 7 el jueves 17 en lugar del rodaje.
+Historial de ajustes: 24/11 y 01/12 (tras 6×800 y 4×1000); 09/12 ritmos más exigentes y objetivo sub-22; 13/12 San Silvestre el 31/12 (martes 29 suave, sábado 2 a 10 km); 15/12 fútbol 7 el jueves 17 en lugar del rodaje; 23/12 pachanga el jueves 24 en lugar del rodaje.
 
 ## Gimnasio durante el plan
 - Tren superior: sin cambios.
@@ -107,10 +109,11 @@ Historial de ajustes: 24/11 y 01/12 (tras 6×800 y 4×1000); 09/12 ritmos más e
 ## Semana 14–20 dic
 - Mar 15: 5×1000 planificado → **3×1000** (cortado por **dolor lumbar fuerte**; Iker: "tengo demasiada carga") — 4:01, 4:01, 4:19 (GAP 3:58, 4:18, 4:11) · objetivo era 4:08-4:12 (1.ª a 4:12): las dos primeras 7-11 s/km más rápidas · pulso medio 171, 168, 175, máx 182-186 (**Z5**; en el 4×1000 del 01/12 el máx fue 177) · rec. 2:31 y 2:30 · calentamiento solo ~7,5 min (1 km a 5:55 + 200 m) · enfriamiento ~5 min · total 4,85 km. Ese mismo día, gimnasio de espalda a mediodía.
 - Sáb 19: Iker intentará los 12 km "sobre la marcha"; si la lumbar se carga mucho, para.
-- Jue 17 y Sáb 19: sin actividad registrada en Garmin.
+- Jue 17: fútbol (sin registrar en Garmin) · Sáb 19: **no corrió** ("estaba reventado").
 
 ## Semana 21–27 dic
 - Mar 22 (12:28): tempo 2×2 km ✅ pero **rápido** — 4:32 + 4:29 (9:01) y 4:33 + 4:31 (9:04), objetivo 4:38-4:42 · pulso medio 167-170 en el 1.er bloque (máx 178); 2.º bloque 167 y luego **183 en el último km** (máx 187, Z5) · rec. 2:01 (casi andando) · calentamiento ~9,5 min (1,6 km) · enfriamiento 0,5 km andando · total 6,34 km
+- Jue 24: pachanga (fútbol) en lugar del rodaje.
 
 ## Historial pista
 - 13/10: 600 + 3×400 (sin estructura)
