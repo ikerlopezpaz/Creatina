@@ -1,6 +1,6 @@
 # Plan de entrenamiento – Iker
 
-Actualizado: 15/12/2026 (noche)
+Actualizado: 23/12/2026
 
 ## Sincronización con la Agenda
 La app Agenda (https://ikerlopezpaz.github.io/Creatina/agenda/, repo `ikerlopezpaz/Creatina`) lee **`agenda/plan5k.json`** al abrirse y actualiza las sesiones del plan (ids `plan5k-AAAA-MM-DD`, tipo `running`).
@@ -107,6 +107,10 @@ Historial de ajustes: 24/11 y 01/12 (tras 6×800 y 4×1000); 09/12 ritmos más e
 ## Semana 14–20 dic
 - Mar 15: 5×1000 planificado → **3×1000** (cortado por **dolor lumbar fuerte**; Iker: "tengo demasiada carga") — 4:01, 4:01, 4:19 (GAP 3:58, 4:18, 4:11) · objetivo era 4:08-4:12 (1.ª a 4:12): las dos primeras 7-11 s/km más rápidas · pulso medio 171, 168, 175, máx 182-186 (**Z5**; en el 4×1000 del 01/12 el máx fue 177) · rec. 2:31 y 2:30 · calentamiento solo ~7,5 min (1 km a 5:55 + 200 m) · enfriamiento ~5 min · total 4,85 km. Ese mismo día, gimnasio de espalda a mediodía.
 - Sáb 19: Iker intentará los 12 km "sobre la marcha"; si la lumbar se carga mucho, para.
+- Jue 17 y Sáb 19: sin actividad registrada en Garmin.
+
+## Semana 21–27 dic
+- Mar 22 (12:28): tempo 2×2 km ✅ pero **rápido** — 4:32 + 4:29 (9:01) y 4:33 + 4:31 (9:04), objetivo 4:38-4:42 · pulso medio 167-170 en el 1.er bloque (máx 178); 2.º bloque 167 y luego **183 en el último km** (máx 187, Z5) · rec. 2:01 (casi andando) · calentamiento ~9,5 min (1,6 km) · enfriamiento 0,5 km andando · total 6,34 km
 
 ## Historial pista
 - 13/10: 600 + 3×400 (sin estructura)
@@ -119,6 +123,7 @@ Historial de ajustes: 24/11 y 01/12 (tras 6×800 y 4×1000); 09/12 ritmos más e
 - 01/12: 4×1000 completo · rec. 2:30 fijas · media ~4:15/km
 - 08/12: 6×400 (descarga) · rec. 2:00 · media ~1:38 (4:06/km) · muy cómodo
 - 15/12: 5×1000 planificado → 3×1000 (4:01, 4:01, 4:19) · cortado por dolor lumbar · pulso máx 186
+- 22/12: tempo 2×2 km a ~4:31 (objetivo 4:38-4:42) · pulso máx 187
 
 ## Historial rodaje suave (jueves)
 - 15/10: 5 km · 6:19 · 151 ppm
