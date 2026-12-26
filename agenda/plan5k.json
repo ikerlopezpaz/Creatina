@@ -1,7 +1,7 @@
 {
  "app": "agenda",
  "plan": "5K por debajo de 22:00 (test 23 de enero de 2027)",
- "version": "2026-12-23a",
+ "version": "2026-12-26a",
  "tasks": [
   {
    "id": "plan5k-2026-12-08",
@@ -49,8 +49,8 @@
    "id": "plan5k-2026-12-26",
    "d": "2026-12-26",
    "k": "running",
-   "t": "12 km suaves",
-   "n": "Zona 2 (142-154 ppm). Primer km a 6:30."
+   "t": "🔥 Reto 2 km por debajo de 8:00",
+   "n": "Sustituye a los 12 km suaves. Calentamiento 15 min + 3-4 aceleraciones. En pista: 5 vueltas de 1:35-1:36. Km 1 a 3:58-4:00, el 2.º a tope. Después 3-5 km muy suaves. Si la lumbar molesta, no se hace."
   },
   {
    "id": "plan5k-2026-12-29",
